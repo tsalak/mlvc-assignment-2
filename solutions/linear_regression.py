@@ -40,7 +40,10 @@ class LinearRegression:
         X = np.asarray(X, dtype=np.float64)
 
         # *****BEGINNING OF YOUR CODE (DO NOT DELETE THIS LINE)*****
-        raise NotImplementedError("Provide your solution here")
+        if X.ndim == 1:
+            X = X.reshape(-1, 1)
+
+        ones = np.ones((X.shape[0], 1))
         # *****END OF YOUR CODE (DO NOT DELETE THIS LINE)*****
 
         return np.hstack([ones, X])
@@ -74,7 +77,9 @@ class LinearRegression:
             Fitted model.
         """
         # *****BEGINNING OF YOUR CODE (DO NOT DELETE THIS LINE)*****
-        raise NotImplementedError("Provide your solution here")
+        Xb = self._add_bias(X)
+        self.n_features_ = Xb.shape[1] - 1
+        self.w = np.linalg.lstsq(Xb, y, rcond=None)[0]
         # *****END OF YOUR CODE (DO NOT DELETE THIS LINE)*****
 
         return self
@@ -102,7 +107,13 @@ class LinearRegression:
         """
 
         # *****BEGINNING OF YOUR CODE (DO NOT DELETE THIS LINE)*****
-        raise NotImplementedError("Provide your solution here")
+        if self.w is None:
+            raise ValueError("Model has not been fitted")
+
+        Xb = self._add_bias(X)
+
+        if Xb.shape[1] - 1 != self.n_features_:
+            raise ValueError("Number of features does not match training data")
         # *****END OF YOUR CODE (DO NOT DELETE THIS LINE)*****
 
         return Xb @ self.w
