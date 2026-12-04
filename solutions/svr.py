@@ -96,7 +96,38 @@ class EpsilonSVR:
         n, _ = X.shape
 
         # *****BEGINNING OF YOUR CODE (DO NOT DELETE THIS LINE)*****
-        raise NotImplementedError("Provide your solution here")
+        self.__norm = np.max(np.linalg.norm(X, axis=1, keepdims=True))
+        self.__training_X = X / self.__norm if self.__normalize else X
+        
+        K = self._kernel(self.__training_X, self.__training_X)
+        
+        P = np.block([[K, -K], [-K, K]])
+        q = np.concatenate([self.epsilon * np.ones(n) - y, self.epsilon * np.ones(n) + y])
+        G = np.vstack([-np.eye(2*n), np.eye(2*n)])
+        h = np.concatenate([np.zeros(2*n), self.C * np.ones(2*n)])
+        A = np.concatenate([np.ones(n), -np.ones(n)])[None, :]
+        b = np.array([0.0])
+        
+        solution = cvxopt.solvers.qp(
+            cvxopt.matrix(P), cvxopt.matrix(q), 
+            cvxopt.matrix(G), cvxopt.matrix(h), 
+            cvxopt.matrix(A), cvxopt.matrix(b)
+        )
+
+        z = np.array(solution['x']).flatten()
+        self.__a = z[:n]
+        self.__a_star = z[n:]
+        self.__coef = self.__a - self.__a_star
+        self.__support_mask = (self.__a > 1e-5) | (self.__a_star > 1e-5)
+
+        free_sv_indices = np.where((self.__a > 1e-5) & (self.__a < self.C - 1e-5) |
+                                   (self.__a_star > 1e-5) & (self.__a_star < self.C - 1e-5))
+        if free_sv_indices:
+            b_estimates = y[free_sv_indices] - K[free_sv_indices] @ self.__coef - self.epsilon * np.sign(self.__coef[free_sv_indices])
+        else:
+            b_estimates = y[self.__support_mask] - K[self.__support_mask] @ self.__coef - self.epsilon * np.sign(self.__coef[self.__support_mask])
+        
+        self.__bias = np.mean(b_estimates)
         # *****END OF YOUR CODE (DO NOT DELETE THIS LINE)*****
         
         return self
@@ -129,7 +160,9 @@ class EpsilonSVR:
         X = np.asarray(X, dtype=np.float64)
 
         # *****BEGINNING OF YOUR CODE (DO NOT DELETE THIS LINE)*****
-        raise NotImplementedError("Provide your solution here")
+        test_X = X / self.__norm if self.__normalize else X
+        K_test = self._k_train_test(test_X)
+        y_pred = K_test.T @ self.__coef + self.__bias
         # *****END OF YOUR CODE (DO NOT DELETE THIS LINE)*****
 
         return y_pred
