@@ -2,7 +2,12 @@
 import numpy as np
 from numpy.linalg import cholesky, solve
 
-
+########### TO-DO ###########
+# Implement the methods marked with "BEGINNING OF YOUR CODE" and "END OF YOUR CODE":
+# fit(), predict()
+# Do not change the function signatures
+# Do not change any other code
+#############################
 
 class GaussianProcess:
     """
@@ -72,7 +77,7 @@ class GaussianProcess:
         y = np.asarray(y, dtype=np.float64).ravel()
         n = X.shape[0]
 
-
+        # *****BEGINNING OF YOUR CODE (DO NOT DELETE THIS LINE)*****
         self.X_train_ = X
         self.y_train_ = y
 
@@ -80,6 +85,7 @@ class GaussianProcess:
 
         self.L_ = np.linalg.cholesky(self.K)
         self.alpha_ = np.linalg.solve(self.L_.T, np.linalg.solve(self.L_, y))
+        # *****END OF YOUR CODE (DO NOT DELETE THIS LINE)*****
 
         return self
 
@@ -115,7 +121,7 @@ class GaussianProcess:
             raise RuntimeError("Model is not fit yet.")
         X = np.asarray(X, dtype=np.float64)
 
-
+        # *****BEGINNING OF YOUR CODE (DO NOT DELETE THIS LINE)*****
         Ks = self.kernel(self.X_train_, X)
 
         mean = np.transpose(Ks) @ self.alpha_
@@ -127,6 +133,6 @@ class GaussianProcess:
         sigma2 = Kss - np.sum(v**2, axis=0)
 
         std = np.sqrt(sigma2)
-
+        # *****END OF YOUR CODE (DO NOT DELETE THIS LINE)*****
 
         return mean, std
